@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identifying &amp; Supporting Struggling English Learners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cyan: #1CC7F2;
+      --cyan-dark: #0E9CC2;
+      --cyan-soft: #E9FAFE;
+      --white: #FFFFFF;
+      --pink: #F42C8C;
+      --pink-soft: #FFF0F7;
+      --yellow: #FFD84D;
+      --yellow-soft: #FFFBE6;
+      --orange: #F77F2F;
+      --orange-soft: #FFF4EC;
+      --teal: #39B5B5;
+      --teal-soft: #ECF9F9;
+      --purple: #4E2A5E;
+      --purple-soft: #F5EFF8;
+      --ink: #222B38;
+      --muted: #556275;
+      --border: #D9E8F0;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(34, 43, 56, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .screen-center {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1rem; /* prevents edge clipping on narrow screens */
+      text-align: center; /* centers multi-line text lines */
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: #F4FAFC;
+      line-height: 1.5;
+      padding: 24px 16px 44px;
+    }
+
+    h1, h2, h3, .stage-tag, .diamond-label {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Cleaner Top Banner */
+    .hero-banner {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-top: 6px solid var(--cyan);
+      border-radius: 18px;
+      padding: 20px 26px 18px;
+      box-shadow: 0 6px 18px rgba(34, 43, 56, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .hero-header-main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 18px;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.7rem;
+      line-height: 1.2;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cyan-dark);
+    }
+
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .context-pill {
+      background: var(--cyan-soft);
+      border: 1px solid #BFEBF8;
+      color: #16495B;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .context-pill.alert-pill {
+      background: var(--purple-soft);
+      border-color: #D7C2E0;
+      color: var(--purple);
+    }
+
+    /* Color Legend */
+    .legend-bar {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      box-shadow: 0 4px 12px rgba(34, 43, 56, 0.04);
+    }
+
+    .legend-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      color: var(--purple);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Scroll wrapper for small viewports */
+    .canvas-scroll {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    /* Flowchart Stage Canvas */
+    .flowchart-canvas {
+      position: relative;
+      width: 1180px;
+      margin: 0 auto;
+      padding: 24px 36px 32px;
+      background: var(--white);
+      border-radius: 22px;
+      border: 2px solid #D5EEF7;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .flow-rows {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 54px;
+    }
+
+    .flow-row {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      gap: 28px;
+    }
+
+    .row-center {
+      grid-template-columns: 1fr;
+    }
+
+    .row-gate-3 {
+      grid-template-columns: 325px 286px 365px;
+      justify-content: space-between;
+    }
+
+    .row-two-col {
+      grid-template-columns: 1fr 1fr;
+      padding: 0 32px;
+      gap: 44px;
+    }
+
+    .row-stage-6 {
+      grid-template-columns: 1fr 1fr;
+      padding: 0 24px;
+      gap: 52px;
+      align-items: stretch;
+    }
+
+    /* Node Cards */
+    .node {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 2.5px solid var(--cyan);
+      padding: 18px 20px;
+      box-shadow: 0 6px 18px rgba(34, 43, 56, 0.06);
+      width: 100%;
+      position: relative;
+    }
+
+    .node-wide {
+      max-width: 780px;
+    }
+
+    .node-medium {
+      max-width: 720px;
+    }
+
+    .node-cyan { border-color: var(--cyan); }
+    .node-yellow { border-color: var(--yellow); background: linear-gradient(180deg, var(--yellow-soft) 0%, #FFFFFF 36%); }
+    .node-teal { border-color: var(--teal); background: linear-gradient(180deg, var(--teal-soft) 0%, #FFFFFF 34%); }
+    .node-orange { border-color: var(--orange); background: linear-gradient(180deg, var(--orange-soft) 0%, #FFFFFF 34%); }
+    .node-purple { border-color: var(--purple); background: linear-gradient(180deg, var(--purple-soft) 0%, #FFFFFF 34%); }
+    .node-pink { border-color: var(--pink); background: linear-gradient(180deg, var(--pink-soft) 0%, #FFFFFF 34%); }
+
+    .node-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--white);
+      background: var(--cyan-dark);
+    }
+
+    .tag-yellow { background: #C89600; color: var(--white); }
+    .tag-pink { background: var(--pink); }
+    .tag-orange { background: var(--orange); }
+    .tag-teal { background: var(--teal); }
+    .tag-purple { background: var(--purple); }
+
+    .node h2 {
+      font-size: 1.15rem;
+      color: var(--purple);
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .node ul {
+      padding-left: 18px;
+      font-size: 0.89rem;
+      color: var(--ink);
+    }
+
+    .node li {
+      margin-bottom: 5px;
+    }
+
+    .node li strong {
+      color: var(--purple);
+    }
+
+    .yingfu-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--cyan-soft);
+      border-left: 4px solid var(--cyan);
+      font-size: 0.83rem;
+      color: #16495B;
+    }
+
+    .yingfu-note strong {
+      color: var(--purple);
+    }
+
+    .caution-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--yellow-soft);
+      border-left: 4px solid #E5B200;
+      font-size: 0.84rem;
+      color: #4D3B00;
+    }
+
+    .placeholder-slot {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border: 1.5px dashed #9EB5C4;
+      border-radius: 10px;
+      background: #F8FBFD;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--purple);
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .resource-link:hover {
+      background: var(--pink);
+      transform: translateY(-1px);
+    }
+
+    .resource-link svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    /* True SVG Decision Diamond Container */
+    .diamond-wrap {
+      position: relative;
+      width: 280px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diamond-wrap.compact {
+      width: 344px;
+      height: 162px;
+    }
+
+    .diamond-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 18px rgba(244, 44, 140, 0.18));
+    }
+
+    .diamond-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 38px;
+    }
+
+    .diamond-badge {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--pink);
+      color: var(--white);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .diamond-question {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.25;
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .diamond-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    /* Dual Audit Grid inside Stage 5 */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .audit-box {
+      background: var(--white);
+      border: 1.5px solid #E9D8A6;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .audit-box h3 {
+      font-size: 0.95rem;
+      color: var(--purple);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audit-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Footer note */
+    .flow-footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .canvas-scroll {
+        overflow: visible;
+      }
+      .flowchart-canvas {
+        box-shadow: none;
+        border: 1px solid #D5EEF7;
+        transform-origin: top left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Cleaner Brand Header -->
+    <header class="hero-banner">
+      <div class="hero-header-main">
+        <div>
+          <h1>Identifying &amp; Supporting Struggling English Learners</h1>
+          <p class="hero-subtitle">Differentiation, Comparing Assessment &amp; Verification</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Color Coding Legend -->
+    <section class="legend-bar" aria-label="Color Code Legend">
+      <span class="legend-title">Color Key:</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--cyan);"></span>Intake &amp; Core Flow</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--yellow);"></span>Progress Tracking &amp; Caution Flags</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--pink);"></span>Decision Gates &amp; Alerts</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--teal);"></span>Language Support Path (Tier 1–2)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--orange);"></span>Assessment Comparison</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--purple);"></span>Formal Evaluation Path</span>
+    </section>
+
+    <!-- Branching Flowchart Canvas -->
+    <div class="canvas-scroll">
+      <main class="flowchart-canvas" id="flowchartCanvas">
+        <!-- Dynamic SVG Arrow & Label Layer -->
+        <svg class="svg-layer" id="connectorLayer" aria-hidden="true"></svg>
+
+        <div class="flow-rows">
+          <!-- ROW 1: STAGE 1 -->
+          <div class="flow-row row-center">
+            <article class="node node-wide node-cyan" id="node-stage1">
+              <div class="node-header">
+                <span class="stage-tag">Stage 1</span>
+                <span style="font-size:0.8rem;font-weight:800;color:var(--cyan-dark);">Intake &amp; Screening</span>
+              </div>
+              <h2>Gather Info &amp; Screen First</h2>
+              <ul>
+                <li><strong>Classroom Notes:</strong> Save dated work samples, check attendance, and use an observation tracker to spot when and where the student struggles.</li>
+                <li><strong>Health &amp; Milestones:</strong> Check vision, hearing, and basic health screenings to rule out physical or sensory barriers.</li>
+                <li><strong>Family &amp; Language Background:</strong> Use two-way communication with parents (in a language that makes sense to them) to learn about home-language (L1) skills, past schooling, and developmental milestones.</li>
+              </ul>
+              <div class="yingfu-note">
+                <strong>Yingfu Classroom Context:</strong> Note our <strong>100% English-only policy</strong> (L1 is prohibited in class). Because students cannot use L1 during lessons, English-only performance alone cannot tell us if there is a learning disability—and a "silent period" is normal when learning a new language.
+              </div>
+              <a class="resource-link" href="https://wida.wisc.edu/teach/can-do/descriptors" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                WIDA Can Do Descriptors
+              </a>
+            </article>
+          </div>
+
+          <!-- ROW 2: STAGE 2 -->
+          <div class="flow-row row-center">
+            <article class="node node-wide node-yellow" id="node-stage2">
+              <div class="node-header">
+                <span class="stage-tag tag-yellow">Stage 2</span>
+                <span style="font-size:0.8rem;font-weight:800;color:#9B7400;">Tier 1 Support &amp; Progress Tracking</span>
+              </div>
+              <h2>Try Tier 1 Supports &amp; Track Growth</h2>
+              <ul>
+                <li><strong>Clear EL Scaffolding:</strong> State clear goals, use clear language, model tasks with a "think-aloud," give directions in both words and pictures, and offer immediate feedback.</li>
+                <li><strong>Hands-On &amp; Non-Verbal Options:</strong> For early primary students, use gestures, Total Physical Response (TPR), visuals, and multisensory activities so they can show what they understand without needing fluent English yet.</li>
+                <li><strong>Track All 4 Domains:</strong> Monitor growth steadily across <em>listening, speaking, reading, and writing</em> to see if these strategies make a real difference.</li>
+              </ul>
+              <a class="resource-link" href="https://iris.peabody.vanderbilt.edu/interview/evaluating-dual-language-learners/" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                IRIS Center: Evaluating English Learners
+              </a>
+            </article>
+          </div>
+
+          <!-- ROW 3: STAGE 3 DIFFERENTIATION GATE -->
+          <div class="flow-row row-gate-3">
+            <!-- Left Branch: NO (L2 Only) -->
+            <article class="node node-teal" id="node-stage3-no">
+              <div class="node-header">
+                <span class="stage-tag tag-teal">NO — L2 Only</span>
+              </div>
+              <h2>Language Need Only (No Referral)</h2>
+              <ul>
+                <li><strong>Home Language Is Typical:</strong> Struggles only show up in English (L2); home-language skills look age-appropriate.</li>
+                <li><strong>Action:</strong> Do <strong>not</strong> refer to special education.</li>
+                <li><strong>Next Step:</strong> Keep building understanding with clear language, visual/non-verbal ways to show learning, Tier 1–2 language scaffolds, and regular progress checks.</li>
+              </ul>
+              <div class="yingfu-note" style="background:var(--teal-soft);border-left-color:var(--teal);">
+                <strong>Loop Back:</strong> Return to Stage 2 progress tracking and adjust supports as English grows.
+              </div>
+            </article>
+
+            <!-- Center: Decision Diamond -->
+            <div class="diamond-wrap" id="node-stage3-gate" role="region" aria-label="Stage 3 Differentiation Decision Gate">
+              <svg class="diamond-svg" viewBox="0 0 280 210" preserveAspectRatio="none">
+                <polygon points="140,8 272,105 140,202 8,105" fill="#FFF0F7" stroke="#F42C8C" stroke-width="4" stroke-linejoin="round" />
+              </svg>
+              <div class="diamond-content">
+                <span class="diamond-badge">Stage 3 Gate</span>
+                <div class="diamond-question">Do struggles show up in BOTH L1 and English across settings?</div>
+                <div class="diamond-sub">Language Difference vs. Disability</div>
+              </div>
+            </div>
+
+            <!-- Right Branch: YES / Unclear -->
+            <article class="node node-pink" id="node-stage3-yes">
+              <div class="node-header">
+                <span class="stage-tag tag-pink">YES or Unclear</span>
+              </div>
+              <h2>Check L1 Outside Class &amp; Dig Deeper</h2>
+              <ul>
+                <li><strong>Check L1 Outside Class:</strong> Because Yingfu prohibits L1 in class and formal L1 tests may not be available, find out how the child does in their home language outside of school.</li>
+                <li><strong>Gather Multiple Views:</strong> Talk with parents (e.g., <em>"Have you noticed anything similar at home?"</em>), use a <strong>trained interpreter</strong>, and review classroom observations and work samples across routines over time.</li>
+              </ul>
+              <a class="resource-link" href="https://www.govinfo.gov/content/pkg/CFR-2019-title34-vol2/pdf/CFR-2019-title34-vol2-sec300-306.pdf" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                34 CFR § 300.306 (GovInfo PDF)
+              </a>
+            </article>
+          </div>
+
+          <!-- ROW 4: STAGE 4 ASSESSMENT COMPARISON BRANCH -->
+          <div class="flow-row row-two-col">
+            <article class="node node-orange" id="node-stage4-criterion">
+              <div class="node-header">
+                <span class="stage-tag tag-orange">Stage 4A — Skill Mastery</span>
+              </div>
+              <h2>Criterion-Referenced Tests</h2>
+              <ul>
+                <li><strong>What It Measures:</strong> Shows whether a student has mastered specific learning goals or class content.</li>
+                <li><strong>Why It Helps at Yingfu:</strong> Useful for planning daily early-primary instruction and checking real classroom skills.</li>
+                <li><strong>Limit:</strong> Does not rank or compare the student against other peers.</li>
+              </ul>
+            </article>
+
+            <article class="node node-orange" id="node-stage4-norm">
+              <div class="node-header">
+                <span class="stage-tag tag-orange">Stage 4B — Peer Comparison</span>
+              </div>
+              <h2>Norm-Referenced Tests</h2>
+              <ul>
+                <li><strong>What It Measures:</strong> Compares one student's score against a norm group of other children who took the same test.</li>
+                <li><strong>EL Bias Risk:</strong> High risk of unfair results when students from the child's language background were not part of the norming sample.</li>
+                <li><strong>Yingfu Reminder:</strong> Low English scores may reflect limited English exposure, not low ability.</li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- ROW 5: STAGE 4 CONVERGENCE RULE -->
+          <div class="flow-row row-center">
+            <article class="node node-medium node-orange" id="node-stage4-rule" style="border-width:3px;">
+              <div class="node-header">
+                <span class="stage-tag tag-orange">Stage 4 — Key Rule</span>
+                <span style="font-size:0.8rem;font-weight:800;color:var(--orange);">Look at the Full Picture</span>
+              </div>
+              <h2>Use More Than One Data Source</h2>
+              <p style="font-size:0.9rem;">
+                Never decide from a single test score. Combine <strong>classroom work and observations</strong>, <strong>non-verbal/visual demonstrations</strong>, <strong>L1 and family input from outside class</strong>, and <strong>standardized results</strong> before making decisions.
+              </p>
+              <a class="resource-link" href="https://www.classtime.com/en/norm-referenced-vs-criterion-referenced-assessment" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Classtime: Norm-Referenced vs. Criterion-Referenced
+              </a>
+            </article>
+          </div>
+
+          <!-- ROW 6: STAGE 5 VALIDITY & RELIABILITY AUDIT -->
+          <div class="flow-row row-center">
+            <article class="node node-wide node-yellow" id="node-stage5">
+              <div class="node-header">
+                <span class="stage-tag tag-yellow">Stage 5 — Verification</span>
+                <span style="font-size:0.8rem;font-weight:800;color:#9B7400;">Validity &amp; Reliability Check</span>
+              </div>
+              <h2>Check Test Fairness &amp; Consistency</h2>
+              <div class="audit-grid">
+                <div class="audit-box">
+                  <h3><span class="audit-dot" style="background:var(--pink);"></span>Validity Risks</h3>
+                  <ul>
+                    <li>Cultural or language bias in test questions, vocabulary, or pictures.</li>
+                    <li>Tests not developed or normed with children from the student's language background.</li>
+                    <li>Confusing <strong>Limited English Proficiency (LEP)</strong> in an English-only classroom with a disability.</li>
+                  </ul>
+                </div>
+                <div class="audit-box">
+                  <h3><span class="audit-dot" style="background:var(--orange);"></span>Reliability Risks</h3>
+                  <ul>
+                    <li>Inconsistent results caused by test anxiety or early-primary fatigue.</li>
+                    <li>Different raters scoring the same student inconsistently.</li>
+                    <li>Unfamiliar testing formats or English-only directions.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="caution-note">
+                <strong>Required Rule-Out Step:</strong> Rule out <strong>limited English proficiency</strong> and <strong>lack of appropriate instruction</strong> as the main cause before deciding a student has a disability.
+              </div>
+              <a class="resource-link" href="https://iris.peabody.vanderbilt.edu/interview/artiles_testing/" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                IRIS Center: Testing Considerations for ELs
+              </a>
+            </article>
+          </div>
+
+          <!-- ROW 7: STAGE 6 DECISION DIAMOND -->
+          <div class="flow-row row-center">
+            <div class="diamond-wrap compact" id="node-stage6-gate" role="region" aria-label="Stage 6 Team Decision Gate">
+              <svg class="diamond-svg" viewBox="0 0 344 162" preserveAspectRatio="none">
+                <polygon points="172,8 336,81 172,154 8,81" fill="#FFF0F7" stroke="#F42C8C" stroke-width="4" stroke-linejoin="round" />
+              </svg>
+              <div class="diamond-content" style="padding: 0 46px;">
+                <span class="diamond-badge">Stage 6 Decision</span>
+                <div class="diamond-question">Is it a language gap, or an ongoing, unexplained struggle?</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 8: STAGE 6 DUAL OUTCOME PATHS -->
+          <div class="flow-row row-stage-6">
+            <article class="node node-teal" id="node-stage6-el">
+              <div class="node-header">
+                <span class="stage-tag tag-teal">Stage 6A — Language Path</span>
+              </div>
+              <h2>Keep &amp; Adjust Tier 1–2 Supports</h2>
+              <ul>
+                <li><strong>Steady Progress / Language-Driven:</strong> Evidence points to typical second-language learning rather than a disability.</li>
+                <li><strong>In Class:</strong> Keep using and adjusting visual, hands-on, and non-verbal Tier 1–2 EL scaffolds.</li>
+                <li><strong>With Families:</strong> Keep regular two-way communication going—share student strengths along with progress updates (using an interpreter when needed).</li>
+              </ul>
+            </article>
+
+            <article class="node node-purple" id="node-stage6-eval">
+              <div class="node-header">
+                <span class="stage-tag tag-purple">Stage 6B — Evaluation Path</span>
+              </div>
+              <h2>Team Referral &amp; Fair Evaluation</h2>
+              <ul>
+                <li><strong>Ongoing, Unexplained Struggle:</strong> Difficulties continue across settings and languages even after appropriate instruction and EL supports.</li>
+                <li><strong>Team &amp; Consent:</strong> Refer to a <strong>multidisciplinary team</strong> with active family involvement and written <strong>informed consent</strong>.</li>
+                <li><strong>Culturally Fair Testing:</strong> Evaluate across areas using culturally fair tools in the child's appropriate language or mode (including L1 checks outside the English-only classroom).</li>
+              </ul>
+              <a class="resource-link" href="https://sites.ed.gov/idea/regs/b/d/300.306/c" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                IDEA § 300.306(c)
+              </a>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <p class="flow-footer">
+      Process Flowchart • Yingfu
+    </p>
+  </div>
+
+  <script>
+    function drawConnectors() {
+      const canvas = document.getElementById('flowchartCanvas');
+      const svg = document.getElementById('connectorLayer');
+      if (!canvas || !svg) return;
+
+      const cRect = canvas.getBoundingClientRect();
+      const width = canvas.scrollWidth;
+      const height = canvas.scrollHeight;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('width', width);
+      svg.setAttribute('height', height);
+
+      const colors = {
+        cyan: '#1CC7F2',
+        pink: '#F42C8C',
+        teal: '#39B5B5',
+        orange: '#F77F2F',
+        yellow: '#E0A800',
+        purple: '#4E2A5E'
+      };
+
+      const markerDefs = Object.entries(colors).map(([name, hex]) => `
+        <marker id="arrow-${name}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="${hex}" />
+        </marker>
+      `).join('');
+
+      function box(id) {
+        const el = document.getElementById(id);
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - cRect.left,
+          right: r.right - cRect.left,
+          top: r.top - cRect.top,
+          bottom: r.bottom - cRect.top,
+          cx: (r.left + r.right) / 2 - cRect.left,
+          cy: (r.top + r.bottom) / 2 - cRect.top
+        };
+      }
+
+      const s1 = box('node-stage1');
+      const s2 = box('node-stage2');
+      const g3 = box('node-stage3-gate');
+      const s3no = box('node-stage3-no');
+      const s3yes = box('node-stage3-yes');
+      const s4c = box('node-stage4-criterion');
+      const s4n = box('node-stage4-norm');
+      const s4r = box('node-stage4-rule');
+      const s5 = box('node-stage5');
+      const g6 = box('node-stage6-gate');
+      const s6el = box('node-stage6-el');
+      const s6ev = box('node-stage6-eval');
+
+      const paths = [];
+      const labels = [];
+
+      function addPath(d, colorKey, dashed = false) {
+        paths.push(`<path d="${d}" fill="none" stroke="${colors[colorKey]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" ${dashed ? 'stroke-dasharray="7 6"' : ''} marker-end="url(#arrow-${colorKey})" />`);
+      }
+
+      function addPill(x, y, text, bg, fg = '#FFFFFF') {
+        const w = Math.max(82, text.length * 6.8 + 20);
+        const h = 24;
+        labels.push(`
+          <g transform="translate(${x - w / 2}, ${y - h / 2})">
+            <rect width="${w}" height="${h}" rx="12" fill="${bg}" />
+            <text x="${w / 2}" y="16" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11.5" font-weight="800" fill="${fg}">${text}</text>
+          </g>
+        `);
+      }
+
+      // 1 -> 2
+      addPath(`M ${s1.cx} ${s1.bottom} L ${s2.cx} ${s2.top - 4}`, 'cyan');
+
+      // 2 -> Stage 3 Gate
+      addPath(`M ${s2.cx} ${s2.bottom} L ${g3.cx} ${g3.top + 4}`, 'pink');
+      addPill(s2.cx, (s2.bottom + g3.top) / 2, 'Still Struggling?', colors.yellow, '#3B2D00');
+
+      // Gate 3 -> NO (Left)
+      addPath(`M ${g3.left + 8} ${g3.cy} L ${s3no.right + 4} ${s3no.cy}`, 'teal');
+      addPill((g3.left + s3no.right) / 2, g3.cy - 18, 'NO (L2 Only)', colors.teal);
+
+      // NO -> Loop back up to Stage 2
+      addPath(`M ${s3no.cx} ${s3no.top} L ${s3no.cx} ${s2.cy} L ${s2.left - 4} ${s2.cy}`, 'teal', true);
+      addPill(s3no.cx, (s3no.top + s2.cy) / 2, 'Keep Monitoring', colors.teal);
+
+      // Gate 3 -> YES / Unclear (Right)
+      addPath(`M ${g3.right - 8} ${g3.cy} L ${s3yes.left - 4} ${s3yes.cy}`, 'pink');
+      addPill((g3.right + s3yes.left) / 2, g3.cy - 18, 'YES / Unclear', colors.pink);
+
+      // Stage 3 YES -> Split to Stage 4A & 4B
+      const splitY = s3yes.bottom + 24;
+      addPath(`M ${s3yes.cx} ${s3yes.bottom} L ${s3yes.cx} ${splitY} L ${s4c.cx} ${splitY} L ${s4c.cx} ${s4c.top - 4}`, 'orange');
+      addPath(`M ${s3yes.cx} ${s3yes.bottom} L ${s3yes.cx} ${splitY} L ${s4n.cx} ${splitY} L ${s4n.cx} ${s4n.top - 4}`, 'orange');
+      addPill((s4c.cx + s4n.cx) / 2, splitY, 'Compare Assessment Types', colors.orange);
+
+      // 4A & 4B -> Stage 4 Key Rule
+      const mergeY = s4r.top - 24;
+      addPath(`M ${s4c.cx} ${s4c.bottom} L ${s4c.cx} ${mergeY} L ${s4r.cx - 80} ${mergeY} L ${s4r.cx - 80} ${s4r.top - 4}`, 'orange');
+      addPath(`M ${s4n.cx} ${s4n.bottom} L ${s4n.cx} ${mergeY} L ${s4r.cx + 80} ${mergeY} L ${s4r.cx + 80} ${s4r.top - 4}`, 'orange');
+
+      // Stage 4 Rule -> Stage 5 Audit
+      addPath(`M ${s4r.cx} ${s4r.bottom} L ${s5.cx} ${s5.top - 4}`, 'yellow');
+
+      // Stage 5 Audit -> Stage 6 Gate
+      addPath(`M ${s5.cx} ${s5.bottom} L ${g6.cx} ${g6.top + 4}`, 'pink');
+      addPill(s5.cx, (s5.bottom + g6.top) / 2, 'Language & Instruction Checked?', colors.purple);
+
+      // Stage 6 Gate -> 6A (Language Path) & 6B (Evaluation Path)
+      const g6SplitY = g6.cy;
+      addPath(`M ${g6.left + 8} ${g6SplitY} L ${s6el.cx} ${g6SplitY} L ${s6el.cx} ${s6el.top - 4}`, 'teal');
+      addPill((g6.left + s6el.cx) / 2, g6SplitY - 16, 'Language Gap', colors.teal);
+
+      addPath(`M ${g6.right - 8} ${g6SplitY} L ${s6ev.cx} ${g6SplitY} L ${s6ev.cx} ${s6ev.top - 4}`, 'purple');
+      addPill((g6.right + s6ev.cx) / 2, g6SplitY - 16, 'Ongoing Struggle', colors.purple);
+
+      // Dashed loop from Stage 6A back up left margin to Stage 2
+      const outerLeft = 16;
+      addPath(
+        `M ${s6el.left} ${s6el.cy} L ${outerLeft} ${s6el.cy} L ${outerLeft} ${s2.cy + 26} L ${s2.left - 4} ${s2.cy + 26}`,
+        'teal',
+        true
+      );
+
+      svg.innerHTML = `<defs>${markerDefs}</defs>${paths.join('')}${labels.join('')}`;
+    }
+
+    window.addEventListener('load', () => {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawConnectors);
+      } else {
+        drawConnectors();
+      }
+    });
+    window.addEventListener('resize', drawConnectors);
+  </script>
+</body>
+</html>
