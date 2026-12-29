@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fair Tests, Bright Futures: Supporting English Learners in D.C.</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       Fixed A4 Landscape @ 300 DPI: 3508px × 2480px (297mm × 210mm)
+       ========================================================================= */
+    :root {
+      --canvas-bg: #F6F2EC;
+      --card-bg: #FFFFFF;
+      --ink-primary: #222222;
+      --ink-secondary: #3A3A3A;
+      --border-subtle: #E4DDD3;
+
+      /* Brand Palette */
+      --sky-blue: #4facef;
+      --sky-blue-dark: #2f8fd4;
+      --sky-blue-tint: #EFF7FD;
+
+      --vibrant-green: #86c341;
+      --vibrant-green-tint: #F3FAEB;
+
+      --vibrant-orange: #ee8532;
+      --vibrant-orange-tint: #FEF4EC;
+
+      --vibrant-magenta: #e8368a;
+      --vibrant-magenta-tint: #FDF0F7;
+
+      --canvas-width: 3508px;
+      --canvas-height: 2480px;
+
+      --font-sans: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: #1F242D;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =========================================================================
+       SCREEN PREVIEW SHELL & FLOATING TOOLBAR (Excluded from Print & Canvas)
+       ========================================================================= */
+    .preview-toolbar {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(24, 28, 36, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      color: #F4F6F9;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .toolbar-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    .toolbar-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sky-blue);
+      box-shadow: 0 0 0 3px rgba(79, 172, 239, 0.25);
+    }
+
+    .toolbar-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .toolbar-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .toolbar-btn.primary {
+      background: var(--sky-blue);
+      border-color: var(--sky-blue);
+      color: #FFFFFF;
+    }
+
+    .toolbar-btn.primary:hover {
+      background: var(--sky-blue-dark);
+      border-color: var(--sky-blue-dark);
+    }
+
+    .preview-viewport {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* 1:1 inspection / raw export mode */
+    body.mode-actual .preview-viewport {
+      display: block;
+      padding: 0;
+      overflow: auto;
+    }
+
+    body.mode-export {
+      background: var(--canvas-bg);
+    }
+
+    body.mode-export .preview-toolbar {
+      display: none !important;
+    }
+
+    body.mode-export .preview-viewport {
+      display: block;
+      padding: 0;
+      min-height: auto;
+      overflow: visible;
+    }
+
+    .preview-stage {
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+    }
+
+    body.mode-export .preview-stage {
+      box-shadow: none;
+    }
+
+    /* =========================================================================
+       FIXED 3508 × 2480 PX HANDOUT CANVAS (300 DPI A4 LANDSCAPE)
+       5-Row Grid Layout with Zero Overflow
+       ========================================================================= */
+    .handout-canvas {
+      width: var(--canvas-width);
+      height: var(--canvas-height);
+      background-color: var(--canvas-bg);
+      padding: 52px 66px;
+      display: grid;
+      grid-template-rows: 256px 320px 940px 468px 294px;
+      row-gap: 24.5px;
+      overflow: hidden;
+      transform-origin: top left;
+      position: relative;
+    }
+
+    /* Shared Elevated Card Base */
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow:
+        0 10px 26px rgba(34, 34, 34, 0.055),
+        0 2px 6px rgba(34, 34, 34, 0.035);
+      overflow: hidden;
+    }
+
+    /* Shared Section Title Bar (Rows 3 & 4) */
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .section-accent-pill {
+      width: 11px;
+      height: 40px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .section-rule {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #D9CFC2 0%, rgba(217, 207, 194, 0.25) 100%);
+    }
+
+    /* Icon Badges */
+    .icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 16px;
+    }
+
+    .icon-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .icon-badge.invert-white img {
+      filter: brightness(0) invert(1);
+    }
+
+    /* =========================================================================
+       ROW 1 — HEADER BANNER (256px tall)
+       ========================================================================= */
+    .header-banner {
+      background: linear-gradient(105deg, #4facef 0%, #44a2e6 68%, #3c98dc 100%);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(52, 134, 196, 0.22);
+    }
+
+    .header-inner {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      padding: 20px 44px 18px 28px;
+    }
+
+    .header-photo-frame {
+      width: 500px;
+      height: 196px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 10px 24px rgba(16, 66, 110, 0.25);
+      background-color: #2f8fd4;
+    }
+
+    .header-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .header-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      color: #FFFFFF;
+    }
+
+    .header-title {
+      font-size: 62px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      line-height: 1.07;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(15, 70, 115, 0.16);
+    }
+
+    .header-subtitle {
+      font-size: 31px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      line-height: 1.25;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    .header-stripe-wrap {
+      border-top: 3px solid rgba(255, 255, 255, 0.85);
+      height: 15px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+
+    .stripe-green { background-color: var(--vibrant-green); }
+    .stripe-orange { background-color: var(--vibrant-orange); }
+    .stripe-magenta { background-color: var(--vibrant-magenta); }
+    .stripe-blue { background-color: var(--sky-blue); }
+
+    /* =========================================================================
+       ROW 2 — SECTION 1 STRIP (320px tall)
+       ========================================================================= */
+    .section-1-card {
+      border-left: 14px solid var(--sky-blue);
+      padding: 22px 36px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .s1-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .s1-badge {
+      width: 54px;
+      height: 54px;
+      padding: 11px;
+      background-color: var(--sky-blue);
+      box-shadow: 0 5px 14px rgba(79, 172, 239, 0.28);
+    }
+
+    .s1-heading {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.018em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .s1-grid {
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      column-gap: 44px;
+      align-items: start;
+    }
+
+    .s1-col-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s1-col-list > li {
+      position: relative;
+      padding-left: 26px;
+      font-size: 21.5px;
+      line-height: 1.33;
+      color: var(--ink-primary);
+    }
+
+    .s1-col-list > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--sky-blue);
+    }
+
+    .s1-sublist {
+      list-style: none;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s1-sublist > li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 20.5px;
+      line-height: 1.32;
+      color: var(--ink-secondary);
+    }
+
+    .s1-sublist > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 9px;
+      height: 3.5px;
+      border-radius: 2px;
+      background-color: var(--sky-blue-dark);
+    }
+
+    /* =========================================================================
+       ROW 3 — SECTION 2 MAIN GRID (940px tall)
+       ========================================================================= */
+    .section-2-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .s2-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 28px;
+    }
+
+    .s2-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .s2-card-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .s2-col-1 .s2-card-header { background-color: var(--vibrant-green); }
+    .s2-col-2 .s2-card-header { background-color: var(--vibrant-orange); }
+    .s2-col-3 .s2-card-header { background-color: var(--vibrant-magenta); }
+
+    .s2-icon-badge {
+      width: 68px;
+      height: 68px;
+      padding: 13px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 2.5px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .s2-header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .s2-col-title {
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+      color: #FFFFFF;
+    }
+
+    .s2-col-subtitle {
+      font-size: 20.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .s2-card-body {
+      flex: 1;
+      padding: 20px 26px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s2-block-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .s2-block-list > li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 21px;
+      line-height: 1.34;
+      color: var(--ink-primary);
+    }
+
+    .s2-block-list > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .s2-col-1 .s2-block-list > li::before { background-color: var(--vibrant-green); }
+    .s2-col-2 .s2-block-list > li::before { background-color: var(--vibrant-orange); }
+    .s2-col-3 .s2-block-list > li::before { background-color: var(--vibrant-magenta); }
+
+    .s2-options-list {
+      list-style: none;
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .s2-options-list > li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 20.5px;
+      line-height: 1.32;
+      color: var(--ink-secondary);
+    }
+
+    .s2-options-list > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+    }
+
+    .s2-col-1 .s2-options-list > li::before { background-color: var(--vibrant-green); }
+    .s2-col-2 .s2-options-list > li::before { background-color: var(--vibrant-orange); }
+    .s2-col-3 .s2-options-list > li::before { background-color: var(--vibrant-magenta); }
+
+    /* Highlighted Analytical Callout ("Why It Works" / "Why the Guardrails Matter") */
+    .s2-callout {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-radius: 15px;
+      border-left: 7px solid transparent;
+      font-size: 20.5px;
+      line-height: 1.34;
+      color: var(--ink-primary);
+    }
+
+    .s2-col-1 .s2-callout {
+      background-color: var(--vibrant-green-tint);
+      border-left-color: var(--vibrant-green);
+      border-top: 1.5px solid rgba(134, 195, 65, 0.25);
+      border-right: 1.5px solid rgba(134, 195, 65, 0.25);
+      border-bottom: 1.5px solid rgba(134, 195, 65, 0.25);
+    }
+
+    .s2-col-2 .s2-callout {
+      background-color: var(--vibrant-orange-tint);
+      border-left-color: var(--vibrant-orange);
+      border-top: 1.5px solid rgba(238, 133, 50, 0.25);
+      border-right: 1.5px solid rgba(238, 133, 50, 0.25);
+      border-bottom: 1.5px solid rgba(238, 133, 50, 0.25);
+    }
+
+    .s2-col-3 .s2-callout {
+      background-color: var(--vibrant-magenta-tint);
+      border-left-color: var(--vibrant-magenta);
+      border-top: 1.5px solid rgba(232, 54, 138, 0.25);
+      border-right: 1.5px solid rgba(232, 54, 138, 0.25);
+      border-bottom: 1.5px solid rgba(232, 54, 138, 0.25);
+      padding: 14px 18px;
+    }
+
+    .s2-callout-list {
+      list-style: none;
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s2-callout-list > li {
+      position: relative;
+      padding-left: 19px;
+      font-size: 19.8px;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+
+    .s2-callout-list > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--vibrant-magenta);
+    }
+
+    /* Slight density tuning for Column 3 so all items breathe cleanly */
+    .s2-col-3 .s2-card-body {
+      padding: 16px 24px 18px 24px;
+      gap: 10px;
+    }
+
+    .s2-col-3 .s2-block-list {
+      gap: 9px;
+    }
+
+    .s2-col-3 .s2-block-list > li {
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .s2-col-3 .s2-options-list {
+      margin-top: 5px;
+      gap: 5px;
+    }
+
+    .s2-col-3 .s2-options-list > li {
+      font-size: 19.6px;
+      line-height: 1.29;
+    }
+
+    .s2-col-3 .s2-callout p {
+      font-size: 19.8px;
+      line-height: 1.29;
+    }
+
+    /* =========================================================================
+       ROW 4 — SECTION 3 SPLIT ROW (468px tall)
+       ========================================================================= */
+    .section-3-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .s3-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 58.2fr 41.8fr;
+      column-gap: 28px;
+    }
+
+    .s3-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .s3-card-top-bar {
+      height: 9px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .s3-left .s3-card-top-bar { background-color: var(--sky-blue); }
+    .s3-right .s3-card-top-bar { background-color: var(--vibrant-green); }
+
+    .s3-card-inner {
+      flex: 1;
+      padding: 18px 26px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s3-box-heading {
+      font-size: 26.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    /* Section 3 Left Zebra Table */
+    .s3-table-wrap {
+      flex: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #D4E4F2;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .s3-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .s3-table col.col-rubric { width: 25%; }
+    .s3-table col.col-label { width: 22%; }
+    .s3-table col.col-qual { width: 21%; }
+    .s3-table col.col-doc { width: 32%; }
+
+    .s3-table thead th {
+      background-color: var(--sky-blue);
+      color: #FFFFFF;
+      font-size: 19.5px;
+      font-weight: 700;
+      text-align: left;
+      padding: 13px 16px;
+      line-height: 1.22;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .s3-table thead th:last-child {
+      border-right: none;
+    }
+
+    .s3-table tbody td {
+      font-size: 19.5px;
+      line-height: 1.29;
+      color: var(--ink-primary);
+      padding: 12px 16px;
+      vertical-align: middle;
+      border-top: 1.5px solid #DCE8F2;
+      border-right: 1.5px solid #E6EEF5;
+    }
+
+    .s3-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .s3-table tbody tr:nth-child(odd) {
+      background-color: #FFFFFF;
+    }
+
+    .s3-table tbody tr:nth-child(even) {
+      background-color: var(--sky-blue-tint);
+    }
+
+    /* Section 3 Right Box (MAP Growth) */
+    .s3-map-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 11px;
+    }
+
+    .s3-map-list > li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 20.5px;
+      line-height: 1.33;
+      color: var(--ink-primary);
+    }
+
+    .s3-map-list > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--vibrant-green);
+    }
+
+    /* =========================================================================
+       ROW 5 — SECTION 4 BOTTOM BANNER (294px tall)
+       ========================================================================= */
+    .section-4-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .s4-top-bar {
+      height: 10px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+
+    .s4-inner {
+      flex: 1;
+      padding: 18px 34px 20px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s4-heading {
+      font-size: 33px;
+      font-weight: 800;
+      letter-spacing: -0.018em;
+      color: var(--ink-primary);
+      line-height: 1.12;
+    }
+
+    .s4-columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 32px;
+      align-items: start;
+    }
+
+    .s4-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      height: 100%;
+      padding-right: 16px;
+      border-right: 2px solid #EDE7DE;
+    }
+
+    .s4-item:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .s4-badge {
+      width: 66px;
+      height: 66px;
+      padding: 14px;
+      border-radius: 18px;
+      margin-top: 2px;
+    }
+
+    .s4-badge-green {
+      background-color: var(--vibrant-green);
+      box-shadow: 0 6px 16px rgba(134, 195, 65, 0.28);
+    }
+
+    .s4-badge-orange {
+      background-color: var(--vibrant-orange);
+      box-shadow: 0 6px 16px rgba(238, 133, 50, 0.28);
+    }
+
+    .s4-badge-magenta {
+      background-color: var(--vibrant-magenta);
+      box-shadow: 0 6px 16px rgba(232, 54, 138, 0.26);
+    }
+
+    .s4-copy {
+      font-size: 20px;
+      line-height: 1.33;
+      color: var(--ink-primary);
+    }
+
+    /* Strong & Emphasis Refinements */
+    strong {
+      font-weight: 700;
+      color: #161616;
+    }
+
+    .header-title strong,
+    .s2-card-header strong,
+    .s3-table thead th strong {
+      color: #FFFFFF;
+    }
+
+    em {
+      font-style: italic;
+    }
+
+    /* =========================================================================
+       PRINT STYLESHEET — EXACT A4 LANDSCAPE (297mm × 210mm) SINGLE PAGE
+       3508px × 2480px at 300 DPI maps to CSS 96 DPI via exact 0.32 scale factor
+       ========================================================================= */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: var(--canvas-bg) !important;
+        overflow: hidden !important;
+      }
+
+      .preview-toolbar {
+        display: none !important;
+      }
+
+      .preview-viewport {
+        display: block !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+      }
+
+      .preview-stage {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+
+      .handout-canvas {
+        width: 3508px !important;
+        height: 2480px !important;
+        transform: scale(0.32) !important;
+        transform-origin: top left !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen-Only Preview Helper Bar (Automatically hidden in print & ?export=1 mode) -->
+  <div class="preview-toolbar" role="region" aria-label="Preview and Print Controls">
+    <span class="toolbar-meta">
+      <span class="toolbar-dot" aria-hidden="true"></span>
+      <span>A4 Landscape &middot; 3508 &times; 2480 px</span>
+      <span id="zoomReadout">(Fit)</span>
+    </span>
+    <button type="button" class="toolbar-btn" id="toggleScaleBtn">100% (1:1)</button>
+    <button type="button" class="toolbar-btn primary" id="printBtn">Print / Save PDF</button>
+  </div>
+
+  <!-- Centered Preview Wrapper -->
+  <div class="preview-viewport" id="previewViewport">
+    <div class="preview-stage" id="previewStage">
+      <!-- Fixed 3508 × 2480 px Print-Ready Educational Handout Canvas -->
+      <main class="handout-canvas" id="handoutCanvas">
+
+        <!-- =================================================================
+             ROW 1: HEADER BANNER
+             ================================================================= -->
+        <header class="header-banner">
+          <div class="header-inner">
+            <div class="header-photo-frame">
+              <img src="images/capitol_banner.jpg" alt="Washington, D.C. Capitol banner" />
+            </div>
+            <div class="header-text">
+              <h1 class="header-title">Fair Tests, Bright Futures: Supporting English Learners in D.C.</h1>
+              <p class="header-subtitle">Your Quick Guide to Washington, D.C. (OSSE) Standardized Testing Rules, Supports &amp; Equity</p>
+            </div>
+          </div>
+          <div class="header-stripe-wrap" aria-hidden="true">
+            <span class="stripe-green"></span>
+            <span class="stripe-orange"></span>
+            <span class="stripe-magenta"></span>
+            <span class="stripe-blue"></span>
+          </div>
+        </header>
+
+        <!-- =================================================================
+             ROW 2: SECTION 1 STRIP
+             ================================================================= -->
+        <section class="card section-1-card" aria-labelledby="section-1-heading">
+          <div class="s1-header">
+            <div class="icon-badge invert-white s1-badge">
+              <img src="images/checklist.svg" alt="Testing rules checklist icon" />
+            </div>
+            <h2 class="s1-heading" id="section-1-heading">Who Takes What? D.C.'s Big-Picture Testing Rules</h2>
+          </div>
+
+          <div class="s1-grid">
+            <ul class="s1-col-list">
+              <li>
+                <strong>Annual Participation:</strong> All English learners (ELs), including ELs with disabilities, must take statewide tests every year.
+              </li>
+              <li>
+                <strong>Key Statewide Tests:</strong>
+                <ul class="s1-sublist">
+                  <li>
+                    <strong>WIDA ACCESS (Grades K–12):</strong> Annual English language proficiency test across listening, reading, speaking, and writing. Taken online in grades 1–12; <strong>Kindergarten</strong> and <strong>WIDA Alternate ACCESS</strong> (for eligible students with an IEP or 504 plan) are paper-based.
+                  </li>
+                  <li>
+                    <strong>DC CAPE / DC CAPE Next (Grades 3–8 &amp; High School):</strong> Computer-based tests in English language arts (ELA), math, and science (grades 5, 8, and Biology).
+                  </li>
+                </ul>
+              </li>
+            </ul>
+
+            <ul class="s1-col-list">
+              <li>
+                <strong>Recently Arrived ELs:</strong> Students with less than 12 cumulative months in U.S. schools are exempt from the DC ELA test for one year. They still take WIDA ACCESS plus math and science, though their content scores are left out of statewide performance reporting.
+              </li>
+              <li>
+                <strong>Monitored ELs:</strong> Students in years one and two of EL monitored status stay included in performance reporting for the EL student group.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             ROW 3: SECTION 2 MAIN GRID
+             ================================================================= -->
+        <section class="section-2-wrap" aria-labelledby="section-2-heading">
+          <div class="section-heading-row">
+            <span class="section-accent-pill" style="background: linear-gradient(180deg, #86c341 0%, #ee8532 50%, #e8368a 100%);" aria-hidden="true"></span>
+            <h2 class="section-title" id="section-2-heading">Three Ways D.C. Levels the Playing Field</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+
+          <div class="s2-grid">
+            <!-- Column 1: Administrative Considerations -->
+            <article class="card s2-card s2-col-1">
+              <div class="s2-card-header">
+                <div class="icon-badge invert-white s2-icon-badge">
+                  <img src="images/clock.svg" alt="Testing environment and schedule icon" />
+                </div>
+                <div class="s2-header-copy">
+                  <h3 class="s2-col-title">1. Set the Scene</h3>
+                  <p class="s2-col-subtitle">Administrative Considerations (Testing Environment)</p>
+                </div>
+              </div>
+
+              <div class="s2-card-body">
+                <ul class="s2-block-list">
+                  <li>
+                    <strong>The Basics:</strong> School-level adjustments to where and when a student tests, available to any student who needs them.
+                  </li>
+                  <li>
+                    <strong>D.C.-Approved Options:</strong>
+                    <ul class="s2-options-list">
+                      <li>Individual or small group testing (with peers who share matching supports)</li>
+                      <li>Separate or alternate location</li>
+                      <li>Specified area or setting (such as front of the classroom or seat near the door)</li>
+                      <li>Time of day matched to student needs (for example, ELA in the morning)</li>
+                      <li>Frequent or additional supervised breaks</li>
+                      <li>Adaptive and specialized equipment or furniture (such as low lighting or an adaptive seat)</li>
+                    </ul>
+                  </li>
+                </ul>
+
+                <div class="s2-callout">
+                  <p>
+                    <strong>Why It Works:</strong> Testing in a second language adds extra mental workload. Adjusting the setting, lighting, or break schedule lowers distractions, anxiety, and fatigue; helping students stay focused without changing test content or lowering expectations.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Column 2: Accessibility Features -->
+            <article class="card s2-card s2-col-2">
+              <div class="s2-card-header">
+                <div class="icon-badge invert-white s2-icon-badge">
+                  <img src="images/headphones.svg" alt="Accessibility tools headphones icon" />
+                </div>
+                <div class="s2-header-copy">
+                  <h3 class="s2-col-title">2. Open the Toolbox</h3>
+                  <p class="s2-col-subtitle">Accessibility Features (Tools for All Students)</p>
+                </div>
+              </div>
+
+              <div class="s2-card-body">
+                <ul class="s2-block-list">
+                  <li>
+                    <strong>The Basics:</strong> Built-in or school-provided tools open to all students, including ELs, to make test directions and items easier to access.
+                  </li>
+                  <li>
+                    <strong>D.C.-Approved Options:</strong>
+                    <ul class="s2-options-list">
+                      <li>Headphones or noise buffers to filter outside noise</li>
+                      <li>Audio amplification / built-in volume controls</li>
+                      <li>Magnification (zoom) and color contrast</li>
+                      <li>Text-to-speech (TTS) for DC Math and DC Science</li>
+                    </ul>
+                  </li>
+                </ul>
+
+                <div class="s2-callout">
+                  <p>
+                    <strong>Why It Works:</strong> Because these tools are open to all students, ELs can adjust audio or visual display without stigma or extra hurdles. Keeping TTS limited to math and science protects fairness: it removes reading barriers when testing math or science knowledge, without turning an ELA reading test into a listening test.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Column 3: Accommodations for English Learners -->
+            <article class="card s2-card s2-col-3">
+              <div class="s2-card-header">
+                <div class="icon-badge invert-white s2-icon-badge">
+                  <img src="images/dictionary.svg" alt="Bilingual dictionary language support icon" />
+                </div>
+                <div class="s2-header-copy">
+                  <h3 class="s2-col-title">3. Bridge the Language Gap</h3>
+                  <p class="s2-col-subtitle">Accommodations for English Learners</p>
+                </div>
+              </div>
+
+              <div class="s2-card-body">
+                <ul class="s2-block-list">
+                  <li>
+                    <strong>The Basics:</strong> Targeted language adjustments for eligible ELs (even if parents refused English language services) that must be documented in advance in an EL plan (plus an IEP or 504 plan for ELs with disabilities).
+                  </li>
+                  <li>
+                    <strong>D.C.-Approved Options:</strong>
+                    <ul class="s2-options-list">
+                      <li><strong>Published bilingual word-to-word dictionary</strong> (English/native language) with <em>no</em> definitions, phrases, sentences, pictures, or internet connection</li>
+                      <li><strong>General administration directions</strong> clarified or read aloud in the student's native language by a fluent, literate test administrator</li>
+                      <li><strong>Spanish transadaptation</strong> (translated form) and <strong>Spanish text-to-speech</strong> for DC Math and DC Science (students may answer in Spanish or English)</li>
+                      <li><strong>Unique or emergency accommodation requests</strong> submitted to OSSE on official request forms</li>
+                    </ul>
+                  </li>
+                </ul>
+
+                <div class="s2-callout">
+                  <p>
+                    <strong>Why the Guardrails Matter:</strong> Every guardrail protects <em>what the test is designed to measure</em> (the test construct):
+                  </p>
+                  <ul class="s2-callout-list">
+                    <li>Dictionaries exclude definitions and pictures so they only bridge vocabulary, not teach content.</li>
+                    <li>Test administrators may clarify <em>directions only</em>, never passages or test questions. Unplanned (ad-hoc) translation of secure test items is a test security violation that causes test invalidation.</li>
+                    <li>ELA read-aloud is reserved for a very small group of students with severe print-related disabilities. It is <strong>not</strong> intended for ELs.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             ROW 4: SECTION 3 SPLIT ROW
+             ================================================================= -->
+        <section class="section-3-wrap" aria-labelledby="section-3-heading">
+          <div class="section-heading-row">
+            <span class="section-accent-pill" style="background: linear-gradient(180deg, #4facef 0%, #86c341 100%);" aria-hidden="true"></span>
+            <h2 class="section-title" id="section-3-heading">The Full Picture — Upcoming Updates &amp; Interim Tests</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+
+          <div class="s3-grid">
+            <!-- Left Box: DC CAPE Next Label Comparison Table -->
+            <article class="card s3-card s3-left">
+              <div class="s3-card-top-bar" aria-hidden="true"></div>
+              <div class="s3-card-inner">
+                <h3 class="s3-box-heading">Same Goal, New Labels: 2025–26 to 2026–27 (DC CAPE Next)</h3>
+
+                <div class="s3-table-wrap">
+                  <table class="s3-table">
+                    <colgroup>
+                      <col class="col-rubric" />
+                      <col class="col-label" />
+                      <col class="col-qual" />
+                      <col class="col-doc" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th scope="col">Rubric Category (2025–26 OSSE)</th>
+                        <th scope="col">2026–27 DC CAPE Next Label</th>
+                        <th scope="col">Who Qualifies?</th>
+                        <th scope="col">Required Planning &amp; Documentation</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Accessibility Features</strong></td>
+                        <td><strong>Universal Tools</strong></td>
+                        <td>All students</td>
+                        <td>Built into test or available on request; no formal plan required</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Administrative Considerations &amp; EL Accommodations</strong></td>
+                        <td><strong>Designated Supports</strong> (Testing Environment &amp; EL Supports)</td>
+                        <td>Any student who needs them; EL supports for all identified ELs</td>
+                        <td>Chosen in advance by school leaders/educators; EL supports documented in the <strong>EL plan</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Disability Accommodations</strong></td>
+                        <td><strong>Accommodations</strong></td>
+                        <td>Students with disabilities (including ELs with disabilities)</td>
+                        <td>Documented in advance in an <strong>IEP</strong> or <strong>504 plan</strong> (unique requests need OSSE approval)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right Box: MAP Growth Interim Assessments -->
+            <article class="card s3-card s3-right">
+              <div class="s3-card-top-bar" aria-hidden="true"></div>
+              <div class="s3-card-inner">
+                <h3 class="s3-box-heading">Beyond Yearly State Tests: Where MAP Growth Fits In</h3>
+
+                <ul class="s3-map-list">
+                  <li>
+                    <strong>How It Connects:</strong> Many schools also use interim standardized tests like <strong>MAP Growth</strong> and <strong>MAP Growth K–2</strong> to track student progress alongside yearly state assessments.
+                  </li>
+                  <li>
+                    <strong>Key EL Supports:</strong> Universal tools for all students include <strong>zoom</strong>, <strong>highlighter</strong>, <strong>line reader</strong>, <strong>notepad</strong>, <strong>answer eliminator</strong>, <strong>breaks</strong> (to reduce cognitive fatigue), and <strong>scratch paper</strong> (collected and securely destroyed afterward). Designated supports and accommodations, assigned in advance by the proctor, include a <strong>bilingual/dual language word-to-word dictionary</strong>, <strong>color contrast</strong>, <strong>separate setting</strong>, embedded <strong>text-to-speech</strong>, and <strong>human reader</strong>.
+                  </li>
+                  <li>
+                    <strong>Policy Alignment:</strong> NWEA directs schools to follow their state and district policies when assigning supports so results stay both <strong>equitable</strong> and <strong>valid</strong>.
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             ROW 5: SECTION 4 BOTTOM BANNER
+             ================================================================= -->
+        <section class="card section-4-card" aria-labelledby="section-4-heading">
+          <div class="s4-top-bar" aria-hidden="true">
+            <span class="stripe-green"></span>
+            <span class="stripe-orange"></span>
+            <span class="stripe-magenta"></span>
+            <span class="stripe-blue"></span>
+          </div>
+
+          <div class="s4-inner">
+            <h2 class="s4-heading" id="section-4-heading">Make It Count — Equity, Practice &amp; Compliance</h2>
+
+            <div class="s4-columns">
+              <!-- Item 1: Equity -->
+              <div class="s4-item">
+                <div class="icon-badge invert-white s4-badge s4-badge-green">
+                  <img src="images/scales.svg" alt="Equity balance scales icon" />
+                </div>
+                <p class="s4-copy">
+                  <strong>Equity Without Lowering Standards:</strong> Approved supports give ELs, from Kindergarten newcomers to older students, equitable access to show grade-level knowledge without making tests easier or changing what is measured.
+                </p>
+              </div>
+
+              <!-- Item 2: Practice -->
+              <div class="s4-item">
+                <div class="icon-badge invert-white s4-badge s4-badge-orange">
+                  <img src="images/classroom.svg" alt="Classroom practice icon" />
+                </div>
+                <p class="s4-copy">
+                  <strong>Practice Before Test Day:</strong> OSSE states clearly that a statewide test must <strong>never</strong> be a student's first time using a support. Teachers must introduce and evaluate tools, like bilingual word-to-word dictionaries or audio features, during daily classroom lessons and practice tests first.
+                </p>
+              </div>
+
+              <!-- Item 3: Compliance -->
+              <div class="s4-item">
+                <div class="icon-badge invert-white s4-badge s4-badge-magenta">
+                  <img src="images/shield.svg" alt="Testing compliance shield icon" />
+                </div>
+                <p class="s4-copy">
+                  <strong>Plan Ahead &amp; Stay Compliant:</strong> Schools document every assigned support before testing (in the EL plan, IEP, or 504 plan), ensure test administrators pass required training quizzes (such as WIDA certification and state modules requiring 80% or higher), protect secure test items from ad-hoc translation, and securely destroy all scratch paper after testing.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Responsive Preview Scaler & 1:1 Export Mode Helper
+     * - Automatically scales the fixed 3508×2480px .handout-canvas to fit the viewport.
+     * - Supports toggling 100% (1:1) native inspection via button.
+     * - Supports `?export=1` query parameter to render unscaled 3508×2480px chrome-free
+     *   for automated Playwright/Puppeteer or DevTools node screenshots.
+     */
+    (function () {
+      try {
+        const CANVAS_W = 3508;
+        const CANVAS_H = 2480;
+
+        const stage = document.getElementById("previewStage");
+        const canvas = document.getElementById("handoutCanvas");
+        const zoomReadout = document.getElementById("zoomReadout");
+        const toggleScaleBtn = document.getElementById("toggleScaleBtn");
+        const printBtn = document.getElementById("printBtn");
+
+        if (!stage || !canvas) return;
+
+        const params = new URLSearchParams(window.location.search);
+        const isExportMode = params.get("export") === "1";
+        let isActualSize = isExportMode;
+
+        if (isExportMode) {
+          document.body.classList.add("mode-export");
+        }
+
+        function applyCanvasScale() {
+          if (isActualSize || isExportMode) {
+            document.body.classList.add("mode-actual");
+            canvas.style.transform = "none";
+            stage.style.width = CANVAS_W + "px";
+            stage.style.height = CANVAS_H + "px";
+            if (zoomReadout) zoomReadout.textContent = "(100%)";
+            if (toggleScaleBtn) toggleScaleBtn.textContent = "Fit to Window";
+            return;
+          }
+
+          document.body.classList.remove("mode-actual");
+
+          const padX = 48;
+          const padY = 48;
+          const availW = Math.max(320, window.innerWidth - padX);
+          const availH = Math.max(240, window.innerHeight - padY);
+          const scale = Math.min(availW / CANVAS_W, availH / CANVAS_H, 1);
+
+          canvas.style.transform = "scale(" + scale.toFixed(6) + ")";
+          stage.style.width = Math.round(CANVAS_W * scale) + "px";
+          stage.style.height = Math.round(CANVAS_H * scale) + "px";
+
+          if (zoomReadout) {
+            zoomReadout.textContent = "(" + Math.round(scale * 100) + "%)";
+          }
+          if (toggleScaleBtn) {
+            toggleScaleBtn.textContent = "100% (1:1)";
+          }
+        }
+
+        if (toggleScaleBtn) {
+          toggleScaleBtn.addEventListener("click", function () {
+            isActualSize = !isActualSize;
+            applyCanvasScale();
+          });
+        }
+
+        if (printBtn) {
+          printBtn.addEventListener("click", function () {
+            window.print();
+          });
+        }
+
+        window.addEventListener("resize", applyCanvasScale);
+        applyCanvasScale();
+      } catch (err) {
+        console.error("Handout preview scaling error:", err);
+      }
+    })();
+  </script>
+</body>
+</html>
